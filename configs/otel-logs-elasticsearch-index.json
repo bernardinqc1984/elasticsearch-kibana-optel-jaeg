@@ -1,0 +1,83 @@
+{
+  "index_patterns": ["otel-logs-*"],
+  "template": {
+    "settings": {
+      "number_of_shards": 1,
+      "number_of_replicas": 0,
+      "index.refresh_interval": "5s",
+      "index.codec": "best_compression"
+    },
+    "mappings": {
+      "properties": {
+        "@timestamp": {
+          "type": "date"
+        },
+        "timestamp": {
+          "type": "date"
+        },
+        "traceID": {
+          "type": "keyword"
+        },
+        "spanID": {
+          "type": "keyword"
+        },
+        "traceFlags": {
+          "type": "integer"
+        },
+        "severityText": {
+          "type": "keyword"
+        },
+        "severityNumber": {
+          "type": "integer"
+        },
+        "body": {
+          "type": "text",
+          "analyzer": "standard"
+        },
+        "resource": {
+          "properties": {
+            "service.name": {
+              "type": "keyword"
+            },
+            "service.version": {
+              "type": "keyword"
+            },
+            "service.instance.id": {
+              "type": "keyword"
+            },
+            "cluster.name": {
+              "type": "keyword"
+            },
+            "k8s.namespace.name": {
+              "type": "keyword"
+            },
+            "k8s.pod.name": {
+              "type": "keyword"
+            },
+            "k8s.container.name": {
+              "type": "keyword"
+            }
+          }
+        },
+        "attributes": {
+          "type": "flattened"
+        },
+        "instrumentationScope": {
+          "properties": {
+            "name": {
+              "type": "keyword"
+            },
+            "version": {
+              "type": "keyword"
+            }
+          }
+        }
+      }
+    }
+  },
+  "priority": 150,
+  "version": 1,
+  "_meta": {
+    "description": "Template for OpenTelemetry log indices in monitoring cluster"
+  }
+}

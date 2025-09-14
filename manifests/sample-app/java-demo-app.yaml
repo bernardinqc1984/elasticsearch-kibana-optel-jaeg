@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: java-demo-app
+  namespace: monitoring
+  labels:
+    app: java-demo-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: java-demo-app
+  template:
+    metadata:
+      labels:
+        app: java-demo-app
+    spec:
+      serviceAccountName: monitoring-sa
+      containers:
+      - name: java-demo-app
+        image: localhost/java-demo-app:latest
+        imagePullPolicy: Never  # Use local image
+        ports:
+        - containerPort: 8080
+          name: http
+        env:
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          value: "http://otel-collector:4317"
+        - name: OTEL_SERVICE_NAME
+          value: "java-demo-app"
+        - name: OTEL_RESOURCE_ATTRIBUTES
+          value: "service.name=java-demo-app,service.version=1.0.0,deployment.environment=monitoring"
+        - name: SPRING_PROFILES_ACTIVE
+          value: "monitoring"
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "200m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        readinessProbe:
+          httpGet:
+            path: /actuator/health/readiness
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        livenessProbe:
+          httpGet:
+            path: /actuator/health/liveness
+            port: 8080
+          initialDelaySeconds: 60
+          periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: java-demo-app
+  namespace: monitoring
+  labels:
+    app: java-demo-app
+spec:
+  selector:
+    app: java-demo-app
+  ports:
+  - name: http
+    port: 80
+    targetPort: 8080
+    protocol: TCP
+  type: ClusterIP

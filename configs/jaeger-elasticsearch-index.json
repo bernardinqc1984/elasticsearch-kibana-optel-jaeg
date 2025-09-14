@@ -1,0 +1,165 @@
+{
+  "index_patterns": ["jaeger-*"],
+  "template": {
+    "settings": {
+      "number_of_shards": 1,
+      "number_of_replicas": 0,
+      "index.refresh_interval": "5s",
+      "index.codec": "best_compression",
+      "index.mapping.total_fields.limit": 10000
+    },
+    "mappings": {
+      "properties": {
+        "traceID": {
+          "type": "keyword"
+        },
+        "spanID": {
+          "type": "keyword"
+        },
+        "parentSpanID": {
+          "type": "keyword"
+        },
+        "operationName": {
+          "type": "keyword"
+        },
+        "startTime": {
+          "type": "long"
+        },
+        "startTimeMillis": {
+          "type": "date",
+          "format": "epoch_millis"
+        },
+        "duration": {
+          "type": "long"
+        },
+        "flags": {
+          "type": "integer"
+        },
+        "logs": {
+          "type": "nested",
+          "properties": {
+            "timestamp": {
+              "type": "long"
+            },
+            "fields": {
+              "type": "nested",
+              "properties": {
+                "key": {
+                  "type": "keyword"
+                },
+                "value": {
+                  "type": "keyword"
+                },
+                "vType": {
+                  "type": "keyword"
+                },
+                "vStr": {
+                  "type": "keyword"
+                },
+                "vBool": {
+                  "type": "boolean"
+                },
+                "vInt64": {
+                  "type": "long"
+                },
+                "vFloat64": {
+                  "type": "double"
+                },
+                "vBinary": {
+                  "type": "keyword",
+                  "index": false
+                }
+              }
+            }
+          }
+        },
+        "tags": {
+          "type": "nested",
+          "properties": {
+            "key": {
+              "type": "keyword"
+            },
+            "value": {
+              "type": "keyword"
+            },
+            "vType": {
+              "type": "keyword"
+            },
+            "vStr": {
+              "type": "keyword"
+            },
+            "vBool": {
+              "type": "boolean"
+            },
+            "vInt64": {
+              "type": "long"
+            },
+            "vFloat64": {
+              "type": "double"
+            },
+            "vBinary": {
+              "type": "keyword",
+              "index": false
+            }
+          }
+        },
+        "process": {
+          "properties": {
+            "serviceName": {
+              "type": "keyword"
+            },
+            "tags": {
+              "type": "nested",
+              "properties": {
+                "key": {
+                  "type": "keyword"
+                },
+                "value": {
+                  "type": "keyword"
+                },
+                "vType": {
+                  "type": "keyword"
+                },
+                "vStr": {
+                  "type": "keyword"
+                },
+                "vBool": {
+                  "type": "boolean"
+                },
+                "vInt64": {
+                  "type": "long"
+                },
+                "vFloat64": {
+                  "type": "double"
+                },
+                "vBinary": {
+                  "type": "keyword",
+                  "index": false
+                }
+              }
+            }
+          }
+        },
+        "references": {
+          "type": "nested",
+          "properties": {
+            "refType": {
+              "type": "keyword"
+            },
+            "traceID": {
+              "type": "keyword"
+            },
+            "spanID": {
+              "type": "keyword"
+            }
+          }
+        }
+      }
+    }
+  },
+  "priority": 200,
+  "version": 3,
+  "_meta": {
+    "description": "Template for Jaeger span indices compatible with ES 7.x"
+  }
+}
